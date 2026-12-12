@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Français 1re STAV</title>
+<meta name="theme-color" content="#1f5c40">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Français">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  html,body{margin:0;height:100%;background:#1f5c40;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  #app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;padding-top:env(safe-area-inset-top);box-sizing:border-box}
+  #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#1f5c40;color:#fff;transition:opacity .4s}
+  #splash img{width:96px;height:96px;border-radius:22px}
+  #splash p{margin:0;opacity:.85}
+  .hidden{opacity:0;pointer-events:none}
+  #install{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:#fff;color:#1b2b22;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:14px 16px;display:none;gap:12px;align-items:center;z-index:10}
+  #install img{width:44px;height:44px;border-radius:10px;flex:none}
+  #install .txt{flex:1;font-size:14px;line-height:1.35}
+  #install b{display:block;font-size:15px;margin-bottom:2px}
+  #install button{border:0;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:600}
+  #go{background:#1f5c40;color:#fff}
+  #close{background:none;color:#666;padding:6px 8px!important}
+  #offline{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:#1f5c40;color:#fff;gap:12px}
+  #offline button{border:0;border-radius:10px;padding:12px 18px;font-size:16px;background:#f2c14e;color:#1b2b22;font-weight:700}
+</style>
+</head>
+<body>
+<iframe id="app" title="Français 1re STAV" allow="clipboard-write; fullscreen"></iframe>
+
+<div id="splash"><img src="icon-192.png" alt=""><p>Chargement…</p></div>
+
+<div id="offline">
+  <img src="icon-192.png" alt="" width="80" height="80" style="border-radius:18px">
+  <p><b>Pas de connexion internet</b><br>L'appli a besoin d'internet pour enregistrer tes résultats.</p>
+  <button onclick="location.reload()">Réessayer</button>
+</div>
+
+<div id="install">
+  <img src="icon-192.png" alt="">
+  <div class="txt" id="installTxt"></div>
+  <button id="go" style="display:none">Installer</button>
+  <button id="close" aria-label="Fermer">✕</button>
+</div>
+
+<script>
+  // Adresse de l'appli (Google Apps Script). À changer ici seulement si l'appli est redéployée.
+  var APP_URL = "https://script.google.com/macros/s/AKfycbwLo7Hx9xWhBuKB_4pW4aSVkvBCWFsHqj6VsxtRpaw9uFylIlfPvYk4Sm_Q5jGPkE-3/exec";
+
+  var frame = document.getElementById('app'), splash = document.getElementById('splash');
+  if (!navigator.onLine) { document.getElementById('offline').style.display = 'flex'; }
+  else {
+    frame.src = APP_URL;
+    frame.addEventListener('load', function(){ splash.classList.add('hidden'); });
+    setTimeout(function(){ splash.classList.add('hidden'); }, 8000);
+  }
+
+  // Service worker (nécessaire pour l'installation sur Android)
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
+
+  // Bandeau d'installation
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  var box = document.getElementById('install'), txt = document.getElementById('installTxt'), go = document.getElementById('go');
+  var seen = false; try { seen = localStorage.getItem('installHidden') === '1'; } catch(e) {}
+  document.getElementById('close').onclick = function(){ box.style.display = 'none'; try { localStorage.setItem('installHidden','1'); } catch(e) {} };
+
+  var ua = navigator.userAgent, isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isSafari = isIOS && !/CriOS|FxiOS|EdgiOS/.test(ua);
+
+  if (!standalone && !seen) {
+    if (isIOS) {
+      txt.innerHTML = isSafari
+        ? '<b>Installe l\'appli sur ton iPhone</b>Touche <span aria-label="Partager">⬆︎ Partager</span> en bas, puis « Sur l\'écran d\'accueil ».'
+        : '<b>Installe l\'appli sur ton iPhone</b>Ouvre ce lien dans <u>Safari</u>, puis Partager → « Sur l\'écran d\'accueil ».';
+      setTimeout(function(){ box.style.display = 'flex'; }, 1500);
+    }
+    var deferred = null;
+    window.addEventListener('beforeinstallprompt', function(e){
+      e.preventDefault(); deferred = e;
+      txt.innerHTML = '<b>Installe l\'appli</b>Elle aura son icône sur ton écran d\'accueil.';
+      go.style.display = 'block'; box.style.display = 'flex';
+    });
+    go.onclick = function(){ if (!deferred) return; deferred.prompt(); deferred.userChoice.then(function(){ box.style.display='none'; deferred=null; }); };
+    window.addEventListener('appinstalled', function(){ box.style.display = 'none'; });
+  }
+</script>
+</body>
+</html>

@@ -101,9 +101,17 @@
 
   /* ---------- Contenus téléchargés ---------- */
   function lireStock(){ try { return JSON.parse(localStorage.getItem(CLE) || 'null'); } catch(e){ return null; } }
-  function telecharger(){
-    return fetch(APP_URL + '?api=contenu', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
-      if (!d || !d.cours) return;
+  // Le téléchargement n'a lieu qu'une fois l'élève connecté : l'appli transmet sa session,
+  // et le serveur vérifie qu'il est bien dans la liste des élèves.
+  var dejaTelecharge = false;
+  window.addEventListener('message', function(ev){
+    if (!/\.googleusercontent\.com$/.test(new URL(ev.origin).hostname)) return;
+    var m = ev.data || {};
+    if (m.type === 'appfr-session' && m.token && !dejaTelecharge) { dejaTelecharge = true; telecharger(m.token); }
+  });
+  function telecharger(token){
+    return fetch(APP_URL + '?api=contenu&t=' + encodeURIComponent(token), {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+      if (!d || !d.cours) { dejaTelecharge = false; return; }
       d.recu = new Date().toISOString();
       try { localStorage.setItem(CLE, JSON.stringify(d)); } catch(e){}
     }).catch(function(){});
@@ -144,7 +152,7 @@
   function afficherListe(){
     pile=[]; $('retour').style.display='none';
     var d=lireStock(), zone=$('zone'), tabs=$('tabs'); zone.replaceChildren(); tabs.replaceChildren(); zone.scrollTop=0;
-    if(!d){ zone.append(el('div',{class:'vide'},el('b',null,'Rien à lire pour l’instant.'),el('br'),'Ouvre l’appli une fois avec internet : les cours et les fiches se téléchargeront tout seuls.')); return; }
+    if(!d){ zone.append(el('div',{class:'vide'},el('b',null,'Rien à lire pour l’instant.'),el('br'),'Ouvre l’appli une fois avec internet et connecte-toi : les cours et les fiches se téléchargeront tout seuls.')); return; }
     [['mes','Mes fiches'],['cours','Petits cours'],['fiches','Fiches méthode']].forEach(function(o){
       tabs.append(el('button',{class:onglet===o[0]?'on':'',onclick:function(){ onglet=o[0]; afficherListe(); }},o[1]));
     });
@@ -189,7 +197,6 @@
     frame.src = APP_URL;
     frame.addEventListener('load', function(){ splash.classList.add('hidden'); });
     setTimeout(function(){ splash.classList.add('hidden'); }, 8000);
-    telecharger();
   }
   window.addEventListener('offline', function(){ if($('lire').style.display!=='flex') $('perdu').style.display='flex'; });
   window.addEventListener('online', function(){ $('perdu').style.display='none'; if($('lire').style.display==='flex') $('relancer').textContent='Revenir à l’appli'; });

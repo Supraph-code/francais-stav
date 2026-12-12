@@ -1,6 +1,6 @@
 // Garde en mémoire la "coquille" de l'appli (page, icônes) pour qu'elle s'ouvre vite.
 // Le contenu (cours, exercices, résultats) vient toujours en direct du classeur.
-var CACHE = 'francais-stav-v2';
+var CACHE = 'francais-stav-v3';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon.png'];
 
 self.addEventListener('install', function (e) {

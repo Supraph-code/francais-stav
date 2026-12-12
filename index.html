@@ -13,21 +13,53 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-  html,body{margin:0;height:100%;background:#1f5c40;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  :root{--vert:#1f5c40;--or:#f2c14e;--encre:#1b2b22;--papier:#fbfaf5}
+  html,body{margin:0;height:100%;background:var(--vert);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--encre)}
   #app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;padding-top:env(safe-area-inset-top);box-sizing:border-box}
-  #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#1f5c40;color:#fff;transition:opacity .4s}
+  #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--vert);color:#fff;transition:opacity .4s;z-index:5}
   #splash img{width:96px;height:96px;border-radius:22px}
   #splash p{margin:0;opacity:.85}
   .hidden{opacity:0;pointer-events:none}
-  #install{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:#fff;color:#1b2b22;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:14px 16px;display:none;gap:12px;align-items:center;z-index:10}
-  #install img{width:44px;height:44px;border-radius:10px;flex:none}
-  #install .txt{flex:1;font-size:14px;line-height:1.35}
-  #install b{display:block;font-size:15px;margin-bottom:2px}
-  #install button{border:0;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:600}
-  #go{background:#1f5c40;color:#fff}
-  #close{background:none;color:#666;padding:6px 8px!important}
-  #offline{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:#1f5c40;color:#fff;gap:12px}
-  #offline button{border:0;border-radius:10px;padding:12px 18px;font-size:16px;background:#f2c14e;color:#1b2b22;font-weight:700}
+  .bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:14px 16px;display:none;gap:12px;align-items:center;z-index:20}
+  .bar img{width:44px;height:44px;border-radius:10px;flex:none}
+  .bar .txt{flex:1;font-size:14px;line-height:1.35}
+  .bar b{display:block;font-size:15px;margin-bottom:2px}
+  .bar button,.btn{border:0;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:600;background:var(--vert);color:#fff;cursor:pointer}
+  .bar .x{background:none;color:#666;padding:6px 8px}
+
+  /* Lecture hors connexion */
+  #lire{position:fixed;inset:0;display:none;flex-direction:column;background:var(--papier);z-index:10}
+  #lire header{background:var(--vert);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:10px}
+  #lire header h1{font-size:18px;margin:0;flex:1;line-height:1.2}
+  #lire header small{display:block;font-weight:400;opacity:.8;font-size:12px;margin-top:2px}
+  #lire header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:15px}
+  #retour{display:none}
+  #tabs{display:flex;gap:6px;padding:10px 12px;background:#fff;border-bottom:1px solid #e6e3d8;overflow-x:auto}
+  #tabs button{border:1px solid #d9d5c7;background:#fff;color:var(--encre);border-radius:999px;padding:8px 14px;font-size:14px;white-space:nowrap}
+  #tabs button.on{background:var(--vert);color:#fff;border-color:var(--vert)}
+  #zone{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px calc(90px + env(safe-area-inset-bottom))}
+  .item{display:block;width:100%;text-align:left;background:#fff;border:1px solid #e6e3d8;border-radius:12px;padding:12px 14px;margin:0 0 10px;font-size:15px;color:var(--encre)}
+  .item small{display:block;color:#6b6b6b;font-size:12px;margin-bottom:3px}
+  .sec{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--vert);margin:18px 2px 8px;font-weight:700}
+  .vide{text-align:center;color:#666;padding:30px 10px;line-height:1.5}
+  .doc h1{font-size:21px;margin:4px 0 12px;line-height:1.25}
+  .doc h2{font-size:18px;color:var(--vert);margin:22px 0 8px}
+  .doc h3{font-size:16px;margin:16px 0 6px}
+  .doc p,.doc li{font-size:16px;line-height:1.55}
+  .doc .box{background:#fff7df;border-left:4px solid var(--or);padding:10px 12px;border-radius:8px;margin:10px 0;font-size:16px;line-height:1.5}
+  .doc blockquote{margin:10px 0;padding:10px 12px;background:#fff;border-left:4px solid #c9c4b3;border-radius:8px;font-size:16px;line-height:1.55}
+  .doc q{quotes:none;font-style:italic}
+  .doc .legend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .doc .hl{border-radius:4px;padding:0 3px}
+  .doc .hl-r{background:#fde0dc}.doc .hl-b{background:#dbe8ff}.doc .hl-v{background:#d9f2df}.doc .hl-j{background:#fff1b8}
+  .doc.nohl .hl{background:none;padding:0}
+  .doc .legend .hl{padding:3px 8px;font-size:13px}
+  .notion{background:#fff;border:1px solid #e6e3d8;border-radius:12px;padding:12px 14px;margin:0 0 10px}
+  .notion.method{border-color:var(--or);background:#fffaea}
+  .notion h3{margin:0 0 6px;font-size:16px}
+  .notion div{font-size:15px;line-height:1.5}
+  .notion .ex{margin-top:6px;color:#333}
+  .notion .tip{margin-top:6px;color:var(--vert);font-weight:600}
 </style>
 </head>
 <body>
@@ -35,58 +67,158 @@
 
 <div id="splash"><img src="icon-192.png" alt=""><p>Chargement…</p></div>
 
-<div id="offline">
-  <img src="icon-192.png" alt="" width="80" height="80" style="border-radius:18px">
-  <p><b>Pas de connexion internet</b><br>L'appli a besoin d'internet pour enregistrer tes résultats.</p>
-  <button onclick="location.reload()">Réessayer</button>
+<!-- Lecture hors connexion -->
+<div id="lire">
+  <header>
+    <button id="retour" aria-label="Retour">‹</button>
+    <h1 id="ltitre">Lire hors connexion<small id="ldate"></small></h1>
+    <button id="relancer">Réessayer</button>
+  </header>
+  <nav id="tabs"></nav>
+  <main id="zone"></main>
 </div>
 
-<div id="install">
+<div class="bar" id="install">
   <img src="icon-192.png" alt="">
   <div class="txt" id="installTxt"></div>
   <button id="go" style="display:none">Installer</button>
-  <button id="close" aria-label="Fermer">✕</button>
+  <button class="x" id="close" aria-label="Fermer">✕</button>
+</div>
+
+<div class="bar" id="perdu">
+  <div class="txt"><b>Plus de connexion</b>Tu peux continuer à lire les cours et les fiches.</div>
+  <button id="versLire">Lire</button>
 </div>
 
 <script>
   // Adresse de l'appli (Google Apps Script). À changer ici seulement si l'appli est redéployée.
   var APP_URL = "https://script.google.com/macros/s/AKfycbwLo7Hx9xWhBuKB_4pW4aSVkvBCWFsHqj6VsxtRpaw9uFylIlfPvYk4Sm_Q5jGPkE-3/exec";
+  var CLE = 'contenuHorsLigne';
 
-  var frame = document.getElementById('app'), splash = document.getElementById('splash');
-  if (!navigator.onLine) { document.getElementById('offline').style.display = 'flex'; }
+  function $(id){ return document.getElementById(id); }
+  function el(tag, attrs){ var e=document.createElement(tag); if(attrs) for(var k in attrs){ if(k==='class') e.className=attrs[k]; else if(k.slice(0,2)==='on') e.addEventListener(k.slice(2),attrs[k]); else e.setAttribute(k,attrs[k]); }
+    for(var i=2;i<arguments.length;i++){ var c=arguments[i]; if(c==null) continue; if(Array.isArray(c)) c.forEach(function(x){ if(x!=null) e.append(x); }); else e.append(c); } return e; }
+
+  /* ---------- Contenus téléchargés ---------- */
+  function lireStock(){ try { return JSON.parse(localStorage.getItem(CLE) || 'null'); } catch(e){ return null; } }
+  function telecharger(){
+    return fetch(APP_URL + '?api=contenu', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+      if (!d || !d.cours) return;
+      d.recu = new Date().toISOString();
+      try { localStorage.setItem(CLE, JSON.stringify(d)); } catch(e){}
+    }).catch(function(){});
+  }
+  function dateFr(iso){ try { return new Date(iso).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}); } catch(e){ return ''; } }
+
+  /* ---------- Mise en forme (mêmes règles que dans l'appli) ---------- */
+  function guillemets(t){ var out=[], re=/«[^»]*»/g, last=0, m; while((m=re.exec(t))){ if(m.index>last) out.push(t.slice(last,m.index)); out.push(el('q',null,m[0])); last=m.index+m[0].length; } if(last<t.length) out.push(t.slice(last)); return out; }
+  function riche(t){ var out=[], re=/\[\[([rbvj])\|([^\]]+)\]\]/g, last=0, m; while((m=re.exec(t))){ if(m.index>last) out.push.apply(out,guillemets(t.slice(last,m.index))); out.push(el('span',{class:'hl hl-'+m[1]},guillemets(m[2]))); last=m.index+m[0].length; } if(last<t.length) out.push.apply(out,guillemets(t.slice(last))); return out; }
+  function balisage(body, texte){
+    var ul=null, bq=null;
+    String(texte).split(/\r?\n/).forEach(function(line){
+      var t=line.trim(); if(!t){ ul=null; bq=null; return; }
+      if(t.indexOf('- ')===0){ bq=null; if(!ul){ ul=el('ul'); body.append(ul); } ul.append(el('li',null,riche(t.slice(2)))); return; }
+      if(t.indexOf('> ')===0){ ul=null; if(!bq){ bq=el('blockquote'); body.append(bq); } else bq.append(el('br')); bq.append.apply(bq,riche(t.slice(2))); return; }
+      ul=null; bq=null;
+      if(t.indexOf('@ ')===0){ body.append(el('div',{class:'legend'},t.slice(2).split('|').map(function(x){ var mm=x.trim().match(/^([rbvj])\s*:\s*(.+)$/); return mm?el('span',{class:'hl hl-'+mm[1]},mm[2]):null; }))); return; }
+      if(t.indexOf('## ')===0) body.append(el('h3',null,t.slice(3)));
+      else if(t.indexOf('# ')===0) body.append(el('h2',null,t.slice(2)));
+      else if(t.indexOf('! ')===0) body.append(el('div',{class:'box'},riche(t.slice(2))));
+      else body.append(el('p',null,riche(t)));
+    });
+    if(body.querySelector('.hl:not(.legend .hl)')){
+      var b=el('button',{class:'btn',type:'button',style:'margin:0 0 12px'},'Cacher les couleurs pour t’entraîner');
+      b.onclick=function(){ var off=body.classList.toggle('nohl'); b.textContent=off?'Montrer les couleurs':'Cacher les couleurs pour t’entraîner'; };
+      body.prepend(b);
+    }
+  }
+
+  /* ---------- Écran de lecture ---------- */
+  var onglet='mes', pile=[];
+  function ouvrirLecture(){
+    $('lire').style.display='flex'; $('perdu').style.display='none'; $('splash').classList.add('hidden');
+    var d=lireStock();
+    $('ldate').textContent = d ? 'Contenus du ' + dateFr(d.recu || d.maj) : '';
+    afficherListe();
+  }
+  function afficherListe(){
+    pile=[]; $('retour').style.display='none';
+    var d=lireStock(), zone=$('zone'), tabs=$('tabs'); zone.replaceChildren(); tabs.replaceChildren(); zone.scrollTop=0;
+    if(!d){ zone.append(el('div',{class:'vide'},el('b',null,'Rien à lire pour l’instant.'),el('br'),'Ouvre l’appli une fois avec internet : les cours et les fiches se téléchargeront tout seuls.')); return; }
+    [['mes','Mes fiches'],['cours','Petits cours'],['fiches','Fiches méthode']].forEach(function(o){
+      tabs.append(el('button',{class:onglet===o[0]?'on':'',onclick:function(){ onglet=o[0]; afficherListe(); }},o[1]));
+    });
+    if(onglet==='mes'){
+      if(!d.mesFiches.length) zone.append(el('div',{class:'vide'},'Pas encore de fiche.'));
+      d.mesFiches.forEach(function(f){ zone.append(el('button',{class:'item',onclick:function(){ afficherDoc(f.titre, f.contenu); }},el('small',null,'Fiche n°'+f.num),f.titre)); });
+    } else if(onglet==='cours'){
+      var cs=d.cours.slice().sort(function(a,b){ return a.ordre-b.ordre; }), sec=null;
+      cs.forEach(function(c){ var s=c.sous||c.section; if(s!==sec){ sec=s; if(s) zone.append(el('div',{class:'sec'},s)); } zone.append(el('button',{class:'item',onclick:function(){ afficherDoc(c.titre, c.contenu); }},c.titre)); });
+    } else {
+      var sec2=null;
+      d.fiches.forEach(function(F){ if(F.section!==sec2){ sec2=F.section; if(sec2) zone.append(el('div',{class:'sec'},sec2)); } zone.append(el('button',{class:'item',onclick:function(){ afficherFiche(F); }},F.titre)); });
+    }
+  }
+  function afficherDoc(titre, contenu){
+    var zone=$('zone'); zone.replaceChildren(); zone.scrollTop=0; $('retour').style.display='block'; $('tabs').replaceChildren();
+    var doc=el('div',{class:'doc'}, el('h1',null,titre)); balisage(doc, contenu); zone.append(doc);
+  }
+  function afficherFiche(F){
+    var zone=$('zone'); zone.replaceChildren(); zone.scrollTop=0; $('retour').style.display='block'; $('tabs').replaceChildren();
+    var doc=el('div',{class:'doc'}, el('h1',null,F.titre)), rubs=[];
+    F.items.forEach(function(i){ if(rubs.indexOf(i.rubrique)<0) rubs.push(i.rubrique); });
+    rubs.forEach(function(r){
+      if(r) doc.append(el('h2',null,r));
+      F.items.filter(function(i){ return i.rubrique===r; }).forEach(function(i){
+        doc.append(el('div',{class:'notion'+(r==='Méthode'?' method':'')}, el('h3',null,i.notion), el('div',null,guillemets(i.def)),
+          i.ex ? el('div',{class:'ex'},el('b',null,'Exemple : '),guillemets(i.ex)) : null,
+          i.astuce ? el('div',{class:'tip'},'Astuce : '+i.astuce) : null));
+      });
+    });
+    zone.append(doc);
+  }
+  $('retour').onclick=afficherListe;
+  $('relancer').onclick=function(){ location.reload(); };
+  $('versLire').onclick=ouvrirLecture;
+
+  /* ---------- Démarrage ---------- */
+  var frame=$('app'), splash=$('splash');
+  var forcer = /[?&]horsligne=1/.test(location.search);
+  if (!navigator.onLine || forcer) { ouvrirLecture(); }
   else {
     frame.src = APP_URL;
     frame.addEventListener('load', function(){ splash.classList.add('hidden'); });
     setTimeout(function(){ splash.classList.add('hidden'); }, 8000);
+    telecharger();
   }
+  window.addEventListener('offline', function(){ if($('lire').style.display!=='flex') $('perdu').style.display='flex'; });
+  window.addEventListener('online', function(){ $('perdu').style.display='none'; if($('lire').style.display==='flex') $('relancer').textContent='Revenir à l’appli'; });
 
-  // Service worker (nécessaire pour l'installation sur Android)
+  // Service worker (installation sur Android + ouverture sans réseau)
   if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
 
-  // Bandeau d'installation
+  /* ---------- Bandeau d'installation ---------- */
   var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  var box = document.getElementById('install'), txt = document.getElementById('installTxt'), go = document.getElementById('go');
-  var seen = false; try { seen = localStorage.getItem('installHidden') === '1'; } catch(e) {}
-  document.getElementById('close').onclick = function(){ box.style.display = 'none'; try { localStorage.setItem('installHidden','1'); } catch(e) {} };
-
-  var ua = navigator.userAgent, isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var box=$('install'), txt=$('installTxt'), go=$('go');
+  var seen=false; try { seen = localStorage.getItem('installHidden') === '1'; } catch(e) {}
+  $('close').onclick=function(){ box.style.display='none'; try { localStorage.setItem('installHidden','1'); } catch(e) {} };
+  var ua=navigator.userAgent, isIOS=/iPhone|iPad|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
   var isSafari = isIOS && !/CriOS|FxiOS|EdgiOS/.test(ua);
-
-  if (!standalone && !seen) {
+  if (!standalone && !seen && navigator.onLine) {
     if (isIOS) {
       txt.innerHTML = isSafari
-        ? '<b>Installe l\'appli sur ton iPhone</b>Touche <span aria-label="Partager">⬆︎ Partager</span> en bas, puis « Sur l\'écran d\'accueil ».'
+        ? '<b>Installe l\'appli sur ton iPhone</b>Touche ⬆︎ Partager en bas, puis « Sur l\'écran d\'accueil ».'
         : '<b>Installe l\'appli sur ton iPhone</b>Ouvre ce lien dans <u>Safari</u>, puis Partager → « Sur l\'écran d\'accueil ».';
-      setTimeout(function(){ box.style.display = 'flex'; }, 1500);
+      setTimeout(function(){ box.style.display='flex'; }, 1500);
     }
-    var deferred = null;
+    var deferred=null;
     window.addEventListener('beforeinstallprompt', function(e){
-      e.preventDefault(); deferred = e;
-      txt.innerHTML = '<b>Installe l\'appli</b>Elle aura son icône sur ton écran d\'accueil.';
-      go.style.display = 'block'; box.style.display = 'flex';
+      e.preventDefault(); deferred=e;
+      txt.innerHTML='<b>Installe l\'appli</b>Elle aura son icône sur ton écran d\'accueil.';
+      go.style.display='block'; box.style.display='flex';
     });
-    go.onclick = function(){ if (!deferred) return; deferred.prompt(); deferred.userChoice.then(function(){ box.style.display='none'; deferred=null; }); };
-    window.addEventListener('appinstalled', function(){ box.style.display = 'none'; });
+    go.onclick=function(){ if(!deferred) return; deferred.prompt(); deferred.userChoice.then(function(){ box.style.display='none'; deferred=null; }); };
+    window.addEventListener('appinstalled', function(){ box.style.display='none'; });
   }
 </script>
 </body>
